@@ -4,6 +4,19 @@ const icon=name=>'<svg aria-hidden="true" class="icon" viewBox="0 0 24 24">'+ico
 document.querySelectorAll('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon));
 const audio=$('audio'), play=$('play'), seek=$('seek');
 let current='vi_nu2_bac', voices=[];
+const original=$('quote').textContent;
+const family=v=>v.id.startsWith('vt_')?'vt':'coco';
+function portrait(v){
+ const node=document.createElement(family(v)==='vt'?'span':'img');
+ if(family(v)==='vt'){
+  node.textContent=v.name.split(' ').map(word=>word[0]).slice(-2).join('');
+  node.className='avatar '+v.gender;
+  node.setAttribute('aria-hidden','true');
+ }else{
+  node.alt='';node.src='studio/web/faces/'+v.id+'.svg';
+ }
+ return node;
+}
 function renderWaves(){
  const lines=[];
  for(let i=0;i<48;i++){
@@ -42,9 +55,11 @@ async function toggle(id){
  if(id!==current){
   current=id;
   const v=voices.find(v=>v.id===id);
-  $('portrait').src='studio/web/faces/'+id+'.svg';
+  const face=portrait(v);
+  face.id='portrait';$('portrait').replaceWith(face);
+  $('quote').textContent=family(v)==='vt'?'“Xin chào bạn, chúc bạn một ngày mới thật nhiều niềm vui.”':original;
   $('name').textContent=v.name;$('desc').textContent=v.label.replace(', miền',' · Miền');
-  audio.src='studio/samples/'+id+'.wav';
+  audio.src='studio/samples/'+id+'.wav?v=110';
   sync();
  }else if(!audio.paused){
   audio.pause();return;
@@ -52,12 +67,15 @@ async function toggle(id){
  try{await audio.play()}catch(e){if(e.name!=='AbortError')$('message').textContent='Không phát được giọng mẫu. Hãy thử tải lại trang.'}
 }
 function render(){
- const matches=voices.filter(v=>(!$('gender').value||$('gender').value===v.gender)&&(!$('region').value||$('region').value===v.region));
+ const matches=voices.filter(v=>(!$('family').value||$('family').value===family(v))&&(!$('gender').value||$('gender').value===v.gender)&&(!$('region').value||$('region').value===v.region));
+ $('message').textContent=matches.length?'':'Không có giọng phù hợp. Hãy đổi bộ lọc.';
  $('voices').replaceChildren(...matches.map(v=>{
   const b=document.createElement('button');
   b.className='voice';b.dataset.id=v.id;
-  b.innerHTML='<img alt="" src="studio/web/faces/'+v.id+'.svg"><span><strong></strong><small></small></span><span class="toggle"></span>';
+  b.innerHTML='<span class="info"><strong></strong><small></small><em></em></span><span class="toggle"></span>';
+  b.prepend(portrait(v));
   b.querySelector('strong').textContent=v.name;
+  b.querySelector('em').textContent=family(v)==='vt'?'VieNeu Turbo':'Coco v1';
   b.querySelector('small').textContent=v.label.replace(', miền',' · Miền');
   b.onclick=()=>toggle(v.id);
   return b;
@@ -68,13 +86,13 @@ audio.onloadedmetadata=audio.ontimeupdate=progress;
 audio.onplay=audio.onpause=audio.onended=sync;
 seek.oninput=()=>{if(audio.duration)audio.currentTime=audio.duration*seek.value/100};
 play.onclick=()=>toggle(current);
-$('gender').onchange=$('region').onchange=()=>{audio.pause();render()};
+$('family').onchange=$('gender').onchange=$('region').onchange=()=>{audio.pause();render()};
 $('copy').onclick=async()=>{
  try{await navigator.clipboard.writeText($('example').textContent);$('copy').textContent='Đã sao chép'}
  catch{window.getSelection().selectAllChildren($('example'));$('copy').textContent='Nhấn Ctrl + C'}
  setTimeout(()=>$('copy').innerHTML='Sao chép '+icon('copy'),2200);
 };
-fetch('studio/voices/voices.json').then(r=>r.json()).then(data=>{voices=data;render()}).catch(()=>{
+Promise.all(['voices','vieneu'].map(name=>fetch('studio/voices/'+name+'.json').then(r=>r.json()))).then(data=>{voices=data.flat();render()}).catch(()=>{
  $('message').textContent='Không tải được danh sách giọng đọc. Vui lòng tải lại trang.';
 });
 progress();

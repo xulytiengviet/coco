@@ -3,33 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Breeze Studio • 10 giọng đọc tiếng Việt offline trên CPU</title>
-<meta name="description" content="Nghe thử 10 giọng nam nữ Bắc – Nam và tải Breeze Studio. Tạo giọng nói tiếng Việt ngay trên PC với Bambu Breeze ONNX, không cần GPU hay kết nối mạng.">
+<title>Coco Studio • 35 giọng đọc tiếng Việt offline trên CPU</title>
+<meta name="description" content="Nghe thử 35 giọng nam nữ Bắc, Trung, Nam và tải Coco Studio. Tạo giọng nói tiếng Việt ngay trên PC với Coco v1 ONNX và VieNeu-TTS v3 Turbo, không cần GPU hay kết nối mạng.">
 <meta name="theme-color" content="#f9f8ff">
 <meta property="og:image" content="https://xulytiengviet.github.io/coco/site/dashboard.png">
 <link rel="canonical" href="https://xulytiengviet.github.io/coco/">
 <link rel="icon" href="studio/web/logo.svg">
 <link rel="stylesheet" href="studio/web/font.css">
-<link rel="stylesheet" href="site/pages.css">
-<script defer src="studio/web/icons.js"></script><script defer src="site/pages.js"></script>
+<link rel="stylesheet" href="site/pages.css?v=110">
+<script defer src="studio/web/icons.js"></script><script defer src="site/pages.js?v=110"></script>
 </head>
 <body>
 <header><div class="wrap bar">
-<a href="#top" class="brand"><img src="studio/web/logo.svg" alt="" width="36">Breeze <span>Studio</span></a>
+<a href="#top" class="brand"><img src="studio/web/logo.svg" alt="" width="36">Coco <span>Studio</span></a>
 <nav><a href="#giong-doc">Giọng đọc</a><a href="#cai-dat">Cài đặt</a><a href="#api">API</a></nav>
 <a class="git" href="https://github.com/xulytiengviet/coco">GitHub ↗</a>
 </div></header>
 <main id="top">
 <div class="intro"><div class="wrap hero">
 <div class="copy">
-<span class="badge"><b></b> Bambu Breeze v1 · ONNX</span>
+<span class="badge"><b></b> Coco v1 ONNX &nbsp; + &nbsp; VieNeu-TTS v3 Turbo</span>
 <h1>Giọng đọc tiếng Việt<br><span>ngay trên PC.</span></h1>
-<p>Tạo lời dẫn video, đọc sách báo và lồng tiếng cho trợ lý ảo với 10 giọng Bắc – Nam. Chạy offline bằng CPU, không cần GPU hay tài khoản.</p>
+<p>Tạo lời dẫn video, đọc sách báo và lồng tiếng cho trợ lý ảo với 35 giọng Bắc, Trung, Nam. Chạy offline bằng CPU, không cần GPU hay tài khoản.</p>
 <div class="actions">
-<a class="primary" href="https://github.com/xulytiengviet/coco/releases/download/breeze-studio-v1.0.0/Breeze-Studio-Windows-x64.zip"><i data-icon="download"></i>Tải cho Windows</a>
+<a class="primary" href="https://github.com/xulytiengviet/coco/releases/download/coco-studio-v1.1.0/Coco-Studio-Windows-x64.zip"><i data-icon="download"></i>Tải cho Windows</a>
 <a class="secondary" href="#giong-doc"><i data-icon="headphones"></i>Nghe thử</a>
 </div>
-<div class="meta">Windows 10/11 x64 &nbsp; · &nbsp; ZIP 127 MiB &nbsp; · &nbsp; v1.0.0</div>
+<div class="meta">Windows 10/11 x64 &nbsp; · &nbsp; ZIP 386 MiB &nbsp; · &nbsp; v1.1.0</div>
 </div>
 <section class="player" aria-label="Trình phát giọng mẫu">
 <div class="visual">
@@ -41,40 +41,42 @@
 </div>
 </div>
 <div class="words">
-<p>“Buổi sáng ở Hà Nội bắt đầu bằng tiếng chim trên những tán cây. Nắng nhẹ ghé qua ô cửa, đánh thức một ngày mới đầy cảm hứng.”</p>
+<p id="quote">“Buổi sáng ở Hà Nội bắt đầu bằng tiếng chim trên những tán cây. Nắng nhẹ ghé qua ô cửa, đánh thức một ngày mới đầy cảm hứng.”</p>
 <div class="row timer"><span id="now">00:00</span><input id="seek" type="range" value="0" min="0" max="100" step=".1" aria-label="Vị trí phát"><span id="end">00:10</span></div>
 </div>
-<audio id="audio" src="studio/samples/vi_nu2_bac.wav" preload="metadata"></audio>
+<audio id="audio" src="studio/samples/vi_nu2_bac.wav?v=110" preload="metadata"></audio>
 </section>
 </div></div>
 <section class="wrap block" id="giong-doc">
 <div class="row heading"><div><div class="kicker">THƯ VIỆN GIỌNG ĐỌC</div><h2>Chọn giọng bạn thích</h2></div>
-<div class="filters"><select id="region" aria-label="Vùng miền"><option value="">Tất cả vùng miền</option><option value="Bac">Miền Bắc</option><option value="Nam">Miền Nam</option></select><select id="gender" aria-label="Giới tính"><option value="">Nam và nữ</option><option value="F">Nữ</option><option value="M">Nam</option></select></div></div>
+<div class="filters"><select id="family" aria-label="Bộ giọng"><option value="">Cả 35 giọng</option><option value="coco">Coco v1 ONNX (10)</option><option value="vt">VieNeu v3 Turbo (25)</option></select><select id="region" aria-label="Vùng miền"><option value="">Tất cả vùng miền</option><option value="Bac">Miền Bắc</option><option value="Trung">Miền Trung</option><option value="Nam">Miền Nam</option></select><select id="gender" aria-label="Giới tính"><option value="">Nam và nữ</option><option value="F">Nữ</option><option value="M">Nam</option></select></div></div>
 <div id="voices" aria-live="polite"></div>
 <p id="message" role="status"></p>
-<p class="note">Các mẫu dùng cùng một đoạn văn để bạn dễ so sánh. Tải ứng dụng để đọc nội dung của riêng bạn.</p>
-<noscript><a href="site/Breeze-3-giong.wav">Nghe An Nhiên, Nhật Minh và Hoàng Long</a></noscript>
+<p class="note">Mỗi bộ giọng dùng một đoạn văn mẫu riêng. Tải ứng dụng để đọc nội dung của riêng bạn.</p>
+<noscript><a href="site/Coco-3-giong.wav">Nghe An Nhiên, Nhật Minh và Hoàng Long</a></noscript>
 </section>
 <section id="cai-dat" class="band"><div class="wrap block guide">
 <div><div class="kicker">BẮT ĐẦU TRÊN WINDOWS</div><h2>Mở phòng thu trên máy</h2>
 <ol>
-<li><strong>Tải và giải nén toàn bộ</strong><p>Bộ cài di động đã có Python, thư viện và hai mô hình ONNX. Đặt thư mục ở nơi bạn có quyền ghi.</p></li>
+<li><strong>Tải và giải nén toàn bộ</strong><p>Bộ cài di động đã có Python, thư viện và cả hai bộ giọng ONNX. Đặt thư mục ở nơi bạn có quyền ghi.</p></li>
 <li><strong>Nhấp đúp vào START.bat</strong><p>Giữ cửa sổ máy chủ mở. Trình duyệt sẽ vào <code>http://127.0.0.1:8880/</code> trên máy bạn.</p></li>
-<li><strong>Chọn giọng và xuất WAV</strong><p>Dán tối đa 20.000 ký tự hoặc mở tệp TXT/MD. Chỉnh tốc độ, khoảng nghỉ rồi bấm <b>Tạo giọng nói</b>.</p></li>
+<li><strong>Tạo bản thu và tải WAV, SRT</strong><p>Dán tối đa 20.000 ký tự hoặc mở tệp TXT/MD. Chọn một giọng hoặc soạn hội thoại trong cùng bộ giọng rồi bấm <b>Tạo giọng nói</b>.</p></li>
 </ol>
-<a class="textlink" href="https://github.com/xulytiengviet/coco/releases/download/breeze-studio-v1.0.0/SHA256SUMS.txt">Kiểm tra SHA-256 ↗</a></div>
-<a href="site/dashboard.png" aria-label="Xem ảnh phòng thu kích thước đầy đủ"><img class="shot" src="site/dashboard.png" alt="Giao diện phòng thu với lựa chọn giọng, văn bản và trình phát." loading="lazy" width="1366" height="926"></a>
+<a class="textlink" href="https://github.com/xulytiengviet/coco/releases/download/coco-studio-v1.1.0/SHA256SUMS.txt">Kiểm tra SHA-256 ↗</a></div>
+<a href="site/dashboard.png" aria-label="Xem ảnh phòng thu kích thước đầy đủ"><img class="shot" src="site/dashboard.png" alt="Giao diện phòng thu với lựa chọn giọng, văn bản và trình phát." loading="lazy" width="1366" height="995"></a>
 </div></section>
 <section class="wrap block guide" id="api"><div><div class="kicker">DÀNH CHO LẬP TRÌNH VIÊN</div>
-<h2>API chạy cục bộ</h2><p>Gọi API trên cùng máy sau khi mở Breeze Studio. Dùng <code>GET /v1/voices</code> để lấy mã giọng. API trả WAV hoặc PCM mono 24 kHz, không lưu lịch sử yêu cầu.</p>
-<p>Hai mô hình dùng INT8 hỗn hợp, tổng cộng 83,6 MB. Một số phép tính vẫn dùng FP32. Không cần PyTorch.</p>
-<a class="textlink" href="https://github.com/xulytiengviet/coco/releases/download/breeze-studio-v1.0.0/Breeze-Studio-Source.zip">Tải mã nguồn kèm mô hình ↓</a></div>
+<h2>API chạy cục bộ</h2><p>Gọi API trên cùng máy sau khi mở Coco Studio. Dùng <code>GET /v1/voices</code> để lấy mã giọng. API trả WAV hoặc PCM mono 24 kHz, không lưu lịch sử yêu cầu.</p>
+<p>Coco v1 ONNX lưu trọng số INT8 và tính toán FP32. VieNeu-TTS v3 Turbo chạy FP32, chuyển âm thanh 48 kHz về 24 kHz bằng SoXR HQ. Cả hai chạy trên CPU, không cần PyTorch.</p>
+<p>Để thử giọng Hải Đăng, đổi <code>model</code> thành <code>vieneu-v3-turbo</code> và <code>voice</code> thành <code>vt_hai_dang</code>.</p>
+<a class="textlink" href="https://github.com/xulytiengviet/coco/releases/download/coco-studio-v1.1.0/Coco-Studio-Source.zip">Tải mã nguồn kèm mô hình ↓</a></div>
 <div class="snippet"><div class="row"><span>Python</span><button id="copy">Sao chép <i data-icon="copy"></i></button></div>
 <pre id="example">import json, urllib.request
 
 url = "http://127.0.0.1:8880/v1/audio/speech"
 data = {
     "input": "Chào bạn, đây là bản tin sáng nay.",
+    "model": "coco-v1-onnx",
     "voice": "vi_nu2_bac",
     "response_format": "wav"
 }
@@ -83,9 +85,9 @@ req = urllib.request.Request(
     {"Content-Type": "application/json"}
 )
 with urllib.request.urlopen(req) as audio:
-    with open("breeze.wav", "wb") as out:
+    with open("coco.wav", "wb") as out:
         out.write(audio.read())</pre></div>
 </section>
 </main>
-<footer><div class="wrap"><p>Bản Windows chưa ký số. Đã thử trên Linux và chạy gói Windows qua Wine, chưa kiểm thử trên Windows vật lý.</p><div class="row"><span>Breeze Studio · Apache 2.0</span><a href="https://github.com/xulytiengviet/coco/blob/main/studio/README.md">Tài liệu</a><a href="https://github.com/xulytiengviet/coco/releases/tag/breeze-studio-v1.0.0">Bản phát hành</a><a href="https://huggingface.co/Achilles822/bambu-breeze">Mô hình gốc</a></div></div></footer>
+<footer><div class="wrap"><p>Bản Windows chưa ký số. Đã thử trên Linux và chạy gói Windows qua Wine, chưa kiểm thử trên Windows vật lý.</p><div class="row"><span>Coco Studio · Apache 2.0</span><a href="https://github.com/xulytiengviet/coco/blob/main/studio/README.md">Tài liệu</a><a href="https://github.com/xulytiengviet/coco/releases/tag/coco-studio-v1.1.0">Bản phát hành</a><a href="https://huggingface.co/Achilles822/bambu-coco">Bambu Breeze</a><a href="https://github.com/pnnbao97/VieNeu-TTS">VieNeu-TTS</a></div></div></footer>
 </body></html>
