@@ -3,3 +3,9 @@ onnx/
 *.t7
 __pycache__/
 *.pyc
+
+# Local data and runtime for Breeze Studio
+/studio/library/
+/studio/runtime/
+/studio/.venv/
+/studio/dist/

@@ -1,0 +1,35 @@
+name: Build Breeze Studio 1.0.0
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/breeze-release.yml
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.repository == 'xulytiengviet/coco' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install CPU build dependencies
+        run: python -m pip install -r studio/requirements.txt onnx==1.20.0
+      - name: Verify inputs, quantize, test 10 voices and package
+        run: python -B studio/tools/package.py
+      - name: Attach the tested artifacts to the existing draft only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh release view breeze-studio-v1.0.0 --json isDraft --jq .isDraft)" = true
+          gh release upload breeze-studio-v1.0.0 studio/dist/*.zip studio/dist/*.wav studio/dist/*.png studio/dist/SHA256SUMS.txt

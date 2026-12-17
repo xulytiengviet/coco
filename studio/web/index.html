@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Breeze Studio · Phòng thu tiếng Việt</title>
+<link rel="icon" href="/logo.svg"><link rel="stylesheet" href="/font.css"><link rel="stylesheet" href="/style.css">
+<script src="/icons.js" defer></script><script src="/app.js" defer></script>
+</head>
+<body>
+<aside>
+ <div class="brand"><img src="/logo.svg" alt="">Breeze <span>Studio</span></div>
+ <nav>
+  <small>KHÔNG GIAN LÀM VIỆC</small>
+  <button data-tab="studio" class="active"><i data-i="audio-lines"></i>Phòng thu</button>
+  <button data-tab="voices"><i data-i="mic"></i><span class="longname">Kho giọng đọc</span><span class="shortname">Giọng đọc</span> <b>10</b></button>
+  <button data-tab="history"><i data-i="history"></i>Lịch sử</button>
+  <small>HỆ THỐNG</small>
+  <button data-tab="api"><i data-i="code-xml"></i><span class="longname">API cục bộ</span><span class="shortname">API</span></button>
+  <button data-tab="system"><i data-i="cpu"></i>Mô hình</button>
+ </nav>
+ <div class="sidefoot">
+  <div class="device"><strong><span class="dot"></span>Bambu Breeze v1</strong><div>ONNX <em>·</em> CPU <em>·</em> INT8</div><svg id="ribbon" viewBox="0 0 220 52" aria-hidden="true"></svg></div>
+  <button id="help"><i data-i="circle-help"></i>Hướng dẫn</button>
+ </div>
+</aside>
+<main>
+ <header><div><h1 id="title">Phòng thu</h1><p id="subtitle">Chuyển văn bản tiếng Việt thành giọng nói.</p></div><div class="status" id="status"><span class="dot"></span>Chạy cục bộ</div></header>
+ <section id="studio" class="page">
+  <div class="grid">
+   <div class="left">
+    <article class="editor">
+     <div class="row"><h2><i data-i="file-text"></i>Văn bản</h2><button class="outline" id="import"><i data-i="upload"></i>Nhập tệp</button><input type="file" id="file" accept=".txt,.md,text/plain" hidden></div>
+     <textarea id="text" maxlength="20000" aria-label="Văn bản cần đọc" placeholder="Nhập hoặc dán văn bản tiếng Việt tại đây…" spellcheck="false"></textarea>
+     <div class="row editfoot"><button id="sample"><i data-i="book-open"></i>Văn bản mẫu</button><div><span id="count"></span><button id="clear" title="Xóa văn bản" aria-label="Xóa văn bản"><i data-i="trash-2"></i></button></div></div>
+     <div id="progress" hidden><progress value="0" max="100"></progress><div class="row"><span id="stage"></span><button id="cancel">Hủy tác vụ</button></div></div>
+     <button class="primary" id="generate"><i data-i="audio-lines"></i>Tạo giọng nói <kbd>Ctrl ↵</kbd></button>
+    </article>
+    <article id="player">
+     <div class="row"><h2><i data-i="headphones"></i><span id="track">Nghe thử</span></h2><a id="save" class="outline" download><i data-i="download"></i>Tải WAV</a></div>
+     <div class="transport"><button id="play" aria-label="Phát âm thanh"><i data-i="play"></i></button><div class="wave"><canvas tabindex="0" role="slider" aria-label="Vị trí phát" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="wave"></canvas><div class="row"><span id="elapsed">00:00</span><span id="duration">00:00</span></div></div></div>
+     <div class="row details"><span id="speaker"></span><span>WAV <em>·</em> 24 kHz <em>·</em> Mono</span></div>
+     <audio id="audio" preload="metadata"></audio>
+    </article>
+   </div>
+   <article class="options">
+    <div class="row"><h2><i data-i="mic"></i>Giọng đọc</h2><button class="link" id="all">Tất cả (10)<i data-i="chevron-right"></i></button></div>
+    <div id="featured"></div>
+    <div class="row settings"><h2><i data-i="sliders-horizontal"></i>Tùy chỉnh</h2><button id="reset" aria-label="Đặt lại tùy chỉnh" title="Đặt lại tùy chỉnh"><i data-i="rotate-ccw"></i></button></div>
+    <label for="speed">Tốc độ đọc <output id="rate"></output></label>
+    <input type="range" min="0.7" max="1.4" step=".05" value="1" id="speed">
+    <div class="row limits"><span>0,7×</span><span>1,4×</span></div>
+    <label for="pause">Nghỉ thêm giữa các đoạn <output id="gap"></output></label>
+    <input type="range" min="0" max="1500" step="10" value="220" id="pause">
+    <div class="row limits"><span>0 ms</span><span>1.500 ms</span></div>
+   </article>
+  </div>
+  <div class="row recent"><h2>Bản thu gần đây</h2><button id="showhistory" class="link">Xem lịch sử<i data-i="arrow-right"></i></button></div>
+  <div id="recent"></div>
+ </section>
+ <section id="voices" class="page" hidden>
+  <div class="filters"><select id="gender" aria-label="Giới tính"><option value="">Tất cả giới tính</option><option value="F">Nữ</option><option value="M">Nam</option></select><select id="region" aria-label="Vùng miền"><option value="">Tất cả vùng miền</option><option value="Bac">Miền Bắc</option><option value="Nam">Miền Nam</option></select></div><div id="catalog"></div>
+ </section>
+ <section id="history" class="page" hidden><div class="filters"><input type="search" placeholder="Tìm theo giọng hoặc đầu văn bản…" id="search" aria-label="Tìm bản thu"></div><div id="records"></div></section>
+ <section id="api" class="page" hidden><article class="info"><h2>POST /v1/audio/speech</h2><p>Gửi nội dung từ ứng dụng trên máy này và nhận trực tiếp âm thanh. API dùng chung hàng đợi CPU với phòng thu. Yêu cầu API không được lưu vào lịch sử.</p>
+ <div class="row"><strong>Ví dụ Python</strong><button id="copy" class="link"><i data-i="copy"></i>Sao chép</button></div><pre id="example"></pre>
+ <p>Dùng <code>GET /v1/voices</code> để lấy mã 10 giọng. Các trường tùy chọn gồm <code>speed</code> từ 0.7 đến 1.4, <code>pause_ms</code> từ 0 đến 1500 và <code>response_format</code> là wav hoặc pcm (16-bit little-endian, mono, 24 kHz).</p>
+ <p>Máy chủ chỉ lắng nghe trên 127.0.0.1, không dùng khóa. Không chuyển tiếp cổng này ra Internet.</p></article></section>
+ <section id="system" class="page" hidden><article class="info"><h2>Bambu Breeze v1</h2><div id="specs"></div><p>Hai tệp ONNX dùng trọng số INT8. Các phép nhân ma trận và LSTM có lượng tử hóa động. Tích chập dùng trọng số được giải lượng tử về FP32 khi tính toán.</p><p>Ứng dụng dùng 10 mẫu giọng tiếng Việt và chạy hoàn toàn trên CPU. Văn bản và bản thu của phòng thu được lưu trong thư mục <code>library</code> trên máy.</p></article></section>
+</main>
+<dialog id="guide"><div class="row"><h2>Hướng dẫn phòng thu</h2><button id="close" aria-label="Đóng"><i data-i="x"></i></button></div>
+<ol><li>Nhập văn bản hoặc mở tệp TXT, Markdown mã hóa UTF-8. Mỗi lần có thể đọc tối đa 20.000 ký tự.</li><li>Bấm nút phát bên cạnh tên để nghe đoạn mẫu. Bấm vào tên để chọn giọng.</li><li>Điều chỉnh tốc độ và khoảng nghỉ. Hệ thống tự chia bài dài, có thể gộp câu ngắn. Câu chỉ một đến ba từ có thể bị méo.</li><li>Bấm <strong>Tạo giọng nói</strong> hoặc Ctrl + Enter. Tải WAV từ trình phát hoặc mở lại trong Lịch sử.</li></ol>
+<p>Đóng cửa sổ máy chủ hoặc nhấn Ctrl + C trong đó để tắt ứng dụng. Không cần kết nối mạng.</p></dialog>
+<div id="toast" role="status" hidden></div>
+</body></html>
