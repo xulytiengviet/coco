@@ -1,4 +1,4 @@
-"""Breeze Studio | Vietnamese only. Text -> Encoded ids, the ONE path shared by the TTS cache (v2/prep.py pass1) and the PL-BERT text corpus
+"""Coco Studio | Vietnamese only. Text -> Encoded ids, the ONE path shared by the TTS cache (v2/prep.py pass1) and the PL-BERT text corpus
 (corpus_phon.py), so both see identical token ids. No torch import here (corpus_phon runs it in many workers).
 
     tok = make_tokenizer("v3")

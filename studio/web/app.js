@@ -7,16 +7,16 @@ $('ribbon').innerHTML=Array.from({length:16},(_,i)=>'<path d="M-10 '+(6+i*3)+' C
 const audio=$('audio'), sampleAudio=new Audio(), wave=$('wave');
 const names={
  studio:['Phòng thu','Chuyển văn bản tiếng Việt thành giọng nói.'],
- voices:['Kho giọng đọc','Nghe thử 10 giọng Bắc – Nam. Chọn một giọng để trở về phòng thu.'],
+ voices:['Kho giọng đọc','Nghe thử 35 giọng từ hai mô hình. Chọn một giọng để trở về phòng thu.'],
  history:['Lịch sử','Nghe lại, tải xuống hoặc dùng lại nội dung đã tạo trên máy này.'],
- api:['API cục bộ','Kết nối trợ lý ảo hoặc ứng dụng đọc sách với Breeze.'],
+ api:['API cục bộ','Kết nối trợ lý ảo hoặc ứng dụng đọc sách với Coco.'],
  system:['Mô hình','Thông tin phiên bản và cấu hình đang chạy.']
 };
 let config,voice,library=[],current,peaks=[],preview,job,notice,timer;
 const format=n=>n.toLocaleString('vi-VN');
 const clock=val=>{let t=Math.floor(val||0);return [Math.floor(t/60),t%60].map(n=>String(n).padStart(2,'0')).join(':')};
 const getVoice=id=>config.voices.find(v=>v.id===id);
-const face=v=>'<img src="/faces/'+v.id+'.svg" alt="">';
+const face=v=>v.id.startsWith('vt_')?'<span class="initials '+v.gender+'">'+v.name.split(' ').map(w=>w[0]).slice(-2).join('')+'</span>':'<img src="/faces/'+v.id+'.svg" alt="">';
 const escapeHTML=str=>{const span=document.createElement('span');span.textContent=str;return span.innerHTML};
 function toast(msg){
  clearTimeout(notice);$('toast').textContent=msg;$('toast').hidden=false;
@@ -25,7 +25,7 @@ function toast(msg){
 async function api(path,method='GET',data){
  let res;
  try{res=await fetch(path,{method,headers:data?{'Content-Type':'application/json'}:{},body:data?JSON.stringify(data):undefined});}
- catch{ $('status').textContent='Mất kết nối';throw Error('Không thể kết nối. Kiểm tra cửa sổ máy chủ Breeze.'); }
+ catch{ $('status').textContent='Mất kết nối';throw Error('Không thể kết nối. Kiểm tra cửa sổ máy chủ Coco.'); }
  const val=await res.json();
  if(!res.ok)throw Error(val.error||'Không thể xử lý.');
  $('status').innerHTML='<span class="dot"></span>Chạy cục bộ';
@@ -44,7 +44,10 @@ function tab(id){
 all('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
 $('help').onclick=()=>$('guide').showModal();
 $('close').onclick=()=>$('guide').close();
-$('all').onclick=()=>tab('voices');
+$('all').onclick=()=>{
+ $('findVoice').value=$('gender').value=$('region').value='';
+ $('filterModel').value=voice.model;voiceCards();tab('voices');
+};
 $('showhistory').onclick=()=>tab('history');
 function controls(){
  for(const id of ['speed','pause']){
@@ -66,7 +69,47 @@ function replaceText(str){
  $('text').value=str;count();return true;
 }
 $('clear').onclick=()=>{if(replaceText(''))$('text').focus()};
-$('sample').onclick=()=>replaceText(config.sample);
+let dialogue=false;
+const isTurbo=()=>voice.model==='vieneu-v3-turbo';
+function exampleText(){
+ if(!dialogue)return config.sample;
+ const [first,second]=config.voices.filter(v=>v.model===voice.model);
+ return first.name+': Chào bạn, hôm nay chúng ta sẽ đi đâu?\n'+second.name+': Mình cùng đi dạo bên hồ nhé!';
+}
+function mode(on){
+ dialogue=on;
+ $('solo').classList.toggle('active',!on);
+ $('podcast').classList.toggle('active',on);
+ $('roles').hidden=!on;
+ $('text').placeholder=on?'Tên giọng: Lời thoại, mỗi vai một dòng…':'Nhập hoặc dán văn bản tiếng Việt tại đây…';
+}
+function changeMode(on){
+ const wasSample=$('text').value===exampleText()||!$('text').value.trim();
+ mode(on);
+ if(wasSample){$('text').value=exampleText();count()}
+}
+$('solo').onclick=()=>changeMode(false);
+$('podcast').onclick=()=>changeMode(true);
+function insert(value){
+ const t=$('text');
+ if(t.value.length+value.length-(t.selectionEnd-t.selectionStart)>20000)return toast('Nội dung vượt quá 20.000 ký tự.');
+ t.setRangeText(value,t.selectionStart,t.selectionEnd,'end');t.focus();count();
+}
+$('addRole').onclick=()=>{
+ const t=$('text');t.setSelectionRange(t.value.length,t.value.length);
+ insert((t.value&&!t.value.endsWith('\n')?'\n':'')+voice.name+': ');
+};
+all('#emotions button').forEach(b=>b.onclick=()=>insert(' '+b.textContent+' '));
+$('sample').onclick=()=>replaceText(exampleText());
+function choose(next){
+ const wasSample=$('text').value===exampleText();
+ stopPreview();voice=next;
+ if(wasSample){$('text').value=exampleText();count()}
+ voiceCards();
+ if(!current||current.sample)loadTrack({voice:voice.id,sample:true});
+ if($('studio').hidden)tab('studio');
+}
+$('model').onchange=()=>choose(config.voices.find(v=>v.model===$('model').value));
 $('import').onclick=()=>$('file').click();
 $('file').onchange=async()=>{
  const file=$('file').files[0];$('file').value='';
@@ -81,18 +124,22 @@ function stopPreview(){
 }
 sampleAudio.onended=stopPreview;
 function voiceCards(){
- const list=config.voices;
+ const list=config.voices.filter(v=>v.model===voice.model);
+ $('model').value=voice.model;
+ $('currentModel').textContent=config.models[voice.model];
+ $('allCount').textContent='Tất cả ('+list.length+')';
+ $('tempo').hidden=isTurbo();$('natural').hidden=!isTurbo();$('emotions').hidden=!isTurbo();
+ if(isTurbo())$('speed').value=1;
+ controls();
+ $('addRole').textContent='+ Thêm vai '+voice.name;
  const featured=list.slice(0,3);
  if(!featured.includes(voice))featured[2]=voice;
- const filtered=list.filter(v=>(!$('gender').value||$('gender').value===v.gender)&&(!$('region').value||$('region').value===v.region));
+ const filtered=config.voices.filter(v=>v.name.toLowerCase().includes($('findVoice').value.trim().toLowerCase())&&(!$('filterModel').value||v.model===$('filterModel').value)&&(!$('gender').value||$('gender').value===v.gender)&&(!$('region').value||$('region').value===v.region));
  for(const [id,voices] of [['featured',featured],['catalog',filtered]]){
-  $(id).innerHTML=voices.map(v=>'<div class="voice '+(v===voice?'selected':'')+'"><button aria-pressed="'+(v===voice)+'" class="pick" data-voice="'+v.id+'">'+face(v)+'<span><strong>'+v.name+(v===voice?' '+icon('check'):'')+'</strong><small>'+v.label.replace(', ',' · ')+'</small></span></button><button class="preview" title="Nghe thử '+v.name+'" aria-label="Nghe thử '+v.name+'" data-preview="'+v.id+'">'+icon('play')+'</button></div>').join('');
+  $(id).innerHTML=voices.map(v=>'<div class="voice '+(v===voice?'selected':'')+'"><button aria-pressed="'+(v===voice)+'" class="pick" data-voice="'+v.id+'">'+face(v)+'<span><strong>'+v.name+(v===voice?' '+icon('check'):'')+'</strong><small>'+v.label.replace(', ',' · ')+(id==='catalog'?' · '+(v.model===config.model?'Coco':'VieNeu'):'')+'</small></span></button><button class="preview" title="Nghe thử '+v.name+'" aria-label="Nghe thử '+v.name+'" data-preview="'+v.id+'">'+icon('play')+'</button></div>').join('');
  }
- all('.pick').forEach(b=>b.onclick=()=>{
-  stopPreview();voice=getVoice(b.dataset.voice);voiceCards();
-  if(!current||current.sample)loadTrack({voice:voice.id,sample:true});
-  if($('studio').hidden)tab('studio');
- });
+ if(!filtered.length)$('catalog').innerHTML='<div class="empty">Không tìm thấy giọng phù hợp.</div>';
+ all('.pick').forEach(b=>b.onclick=()=>choose(getVoice(b.dataset.voice)));
  all('.preview').forEach(b=>b.onclick=async()=>{
   const key=b.dataset.preview,was=preview===key;
   stopPreview();audio.pause();
@@ -101,10 +148,10 @@ function voiceCards(){
   b.classList.add('playing');b.innerHTML=icon('pause');
   try{await sampleAudio.play()}catch(e){if(e.name!=='AbortError'){stopPreview();toast('Không thể phát mẫu.')} }
  });
- $('example').textContent='import json, urllib.request\n\nurl = "'+location.origin+'/v1/audio/speech"\ndata = '+JSON.stringify({model:config.model,input:'Chào bạn, hôm nay bạn muốn nghe tin gì?',voice:voice.id,speed:1,response_format:'wav'},null,4)+'\nreq = urllib.request.Request(url, json.dumps(data).encode(),\n                             {"Content-Type": "application/json"})\nwith urllib.request.urlopen(req) as res, open("breeze.wav", "wb") as f:\n    f.write(res.read())';
+ $('example').textContent='import json, urllib.request\n\nurl = "'+location.origin+'/v1/audio/speech"\ndata = '+JSON.stringify({model:voice.model,input:'Chào bạn, hôm nay bạn muốn nghe tin gì?',voice:voice.id,speed:1,response_format:'wav'},null,4)+'\nreq = urllib.request.Request(url, json.dumps(data).encode(),\n                             {"Content-Type": "application/json"})\nwith urllib.request.urlopen(req) as res, open("coco.wav", "wb") as f:\n    f.write(res.read())';
 }
 $('copy').onclick=async()=>{await navigator.clipboard.writeText($('example').textContent);toast('Đã sao chép ví dụ Python.')};
-$('gender').onchange=$('region').onchange=()=>{stopPreview();voiceCards()};
+$('findVoice').oninput=$('filterModel').onchange=$('gender').onchange=$('region').onchange=()=>{stopPreview();voiceCards()};
 function draw(){
  const width=wave.clientWidth,h=wave.clientHeight;
  if(!width||!h)return;
@@ -134,15 +181,17 @@ function loadTrack(item){
  stopPreview();audio.pause();current=item;
  const key=item.id||item.voice,v=getVoice(item.voice);
  $('track').textContent=item.sample?'Bản nghe thử':'Bản thu';
- $('speaker').innerHTML=face(v)+v.name;
+ $('speaker').innerHTML=face(v)+(item.dialogue?'Hội thoại':v.name);
+ $('srt').hidden=!item.has_srt;
+ if(item.has_srt)$('srt').href='/api/srt/'+item.id;
  audio.src='/audio/'+key+'.wav';
- $('save').href=audio.src;$('save').download='Breeze-'+v.id+'-'+(item.id||'mau')+'.wav';
+ $('save').href=audio.src;$('save').download='Coco-'+v.id+'-'+(item.id||'mau')+'.wav';
  peaks=[];draw();
  api('/peaks/'+key).then(data=>{if(current===item){peaks=data;draw()}});
 }
 function record(item){
  const v=getVoice(item.voice),url='/audio/'+item.id+'.wav';
- return '<div class="record" data-record="'+item.id+'">'+face(v)+'<div><strong>'+escapeHTML(item.input)+'</strong><p>'+v.name+' · '+clock(item.seconds)+' · '+new Date(item.created).toLocaleString('vi-VN')+'</p></div><button title="Phát bản thu" aria-label="Phát bản thu" class="listen">'+icon('play')+'</button><button title="Dùng lại nội dung" aria-label="Dùng lại nội dung" class="reuse">'+icon('pencil-line')+'</button><a title="Tải WAV" aria-label="Tải WAV" href="'+url+'" download="Breeze-'+item.id+'.wav">'+icon('download')+'</a><button class="remove" aria-label="Xóa bản thu" title="Xóa bản thu">'+icon('trash-2')+'</button></div>';
+ return '<div class="record" data-record="'+item.id+'">'+face(v)+'<div><strong>'+escapeHTML(item.input)+'</strong><p>'+v.name+' · '+clock(item.seconds)+' · '+(item.dialogue?'Hội thoại · ':'')+config.models[v.model]+' · '+new Date(item.created).toLocaleString('vi-VN')+'</p></div><button title="Phát bản thu" aria-label="Phát bản thu" class="listen">'+icon('play')+'</button><button title="Dùng lại nội dung" aria-label="Dùng lại nội dung" class="reuse">'+icon('pencil-line')+'</button><a title="Tải WAV" aria-label="Tải WAV" href="'+url+'" download="Coco-'+item.id+'.wav">'+icon('download')+'</a><button class="remove" aria-label="Xóa bản thu" title="Xóa bản thu">'+icon('trash-2')+'</button></div>';
 }
 function records(){
  const q=$('search').value.trim().toLowerCase();
@@ -163,7 +212,7 @@ function records(){
   row.querySelector('.reuse').onclick=async()=>{
    const item=await api(link);
    if(!replaceText(item.input))return;
-   voice=getVoice(item.voice);$('speed').value=item.speed;$('pause').value=item.pause_ms;
+   mode(!!item.dialogue);voice=getVoice(item.voice);$('speed').value=item.speed;$('pause').value=item.pause_ms;
    controls();voiceCards();tab('studio');loadTrack(item);
   };
  });
@@ -197,7 +246,7 @@ $('generate').onclick=async()=>{
  if(!input.trim())return toast('Hãy nhập nội dung cần đọc.');
  stopPreview();audio.pause();busy(true);$('stage').textContent='Đang chuẩn bị…';$('progress').querySelector('progress').value=0;
  try{
-  const result=await api('/api/jobs','POST',{input,voice:voice.id,speed:+$('speed').value,pause_ms:+$('pause').value});
+  const result=await api('/api/jobs','POST',{input,dialogue,model:voice.model,voice:voice.id,speed:+$('speed').value,pause_ms:+$('pause').value});
   job=result.id;sessionStorage.setItem('job',job);await poll();
  }catch(err){failed(err)}
 };
@@ -205,7 +254,7 @@ $('cancel').onclick=async()=>{if(job){await api('/api/jobs/'+job,'DELETE');toast
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&!$('studio').hidden&&!$('guide').open){e.preventDefault();$('generate').click()}});
 async function init(){
  config=await api('/api/config');voice=config.voices[0];$('text').value=config.sample;
- const specs=[['Phiên bản',config.model],['ONNX Runtime',config.ort+' · CPU'],['Số luồng CPU',config.threads],['Dung lượng 2 mô hình',format(Math.round(config.size/1e5)/10)+' MB'],['Tệp BERT','onnx/bambu_bert.onnx'],['Tệp tổng hợp','onnx/bambu_synth.onnx'],['Đầu ra','WAV · PCM 16-bit · Mono · 24 kHz']];
+ const specs=[['Phiên bản','Coco Studio 1.1.0'],['ONNX Runtime',config.ort+' · CPU'],['Số luồng CPU',config.threads],['Dung lượng Coco v1 ONNX',format(Math.round(config.size/1e5)/10)+' MB'],['Dung lượng VieNeu',format(Math.round(config.turbo_size/1e5)/10)+' MB'],['Ổ đĩa trống',format(Math.round(config.free/1e8)/10)+' GB'],['Tệp BERT','onnx/bambu_bert.onnx'],['Tệp tổng hợp','onnx/bambu_synth.onnx'],['Đầu ra','WAV · PCM 16-bit · Mono · 24 kHz']];
  $('specs').innerHTML=specs.map(([a,b])=>'<div class="row"><span>'+a+'</span><strong>'+b+'</strong></div>').join('');
  controls();count();voiceCards();loadTrack({sample:true,voice:voice.id});await refresh();
  job=sessionStorage.getItem('job');if(job){busy(true);poll().catch(failed)}

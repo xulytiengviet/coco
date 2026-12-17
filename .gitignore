@@ -4,8 +4,10 @@ onnx/
 __pycache__/
 *.pyc
 
-# Local data and runtime for Breeze Studio
+# Local data and runtime for Coco Studio
 /studio/library/
 /studio/runtime/
 /studio/.venv/
 /studio/dist/
+
+/studio/turbo

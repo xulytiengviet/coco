@@ -1,0 +1,202 @@
+[
+  {
+    "id": "vt_truc_ly",
+    "name": "Trúc Ly",
+    "gender": "F",
+    "region": "Bac",
+    "label": "Nữ, miền Bắc",
+    "model": "vieneu-v3-turbo"
+  },
+  {
+    "id": "vt_hai_dang",
+    "name": "Hải Đăng",
+    "gender": "M",
+    "region": "Bac",
+    "label": "Nam, miền Bắc",
+    "model": "vieneu-v3-turbo"
+  },
+  {
+    "id": "vt_thuy_dung",
+    "name": "Thùy Dung",
+    "gender": "F",
+    "region": "Nam",
+    "label": "Nữ, miền Nam",
+    "model": "vieneu-v3-turbo"
+  },
+  {
+    "id": "vt_adam_bua",
+    "name": "Adam bựa",
+    "gender": "M",
+    "region": "Bac",
+    "label": "Nam, miền Bắc",
+    "model": "vieneu-v3-turbo"
+  },
+  {
+    "id": "vt_thien_minh",
+    "name": "Thiện Minh",
+    "gender": "M",
+    "region": "Bac",
+    "label": "Nam, miền Bắc",
+    "model": "vieneu-v3-turbo"
+  },
+  {
+    "id": "vt_mai_anh",
+    "name": "Mai Anh",
+    "gender": "F",
+    "region": "Bac",
+    "label": "Nữ, miền Bắc",
+    "model": "vieneu-v3-turbo"
+  },
+  {
+    "id": "vt_thien_tam_duc",
+    "name": "Thiền Tâm Đức",
+    "gender": "M",
+    "region": "Bac",
+    "label": "Nam, miền Bắc",
+    "model": "vieneu-v3-turbo"
+  },
+  {
+    "id": "vt_ngoc_huyen",
+    "name": "Ngọc Huyền",
+    "gender": "F",
+    "region": "Bac",
+    "label": "Nữ, miền Bắc",
+    "model": "vieneu-v3-turbo"
+  },
+  {
+    "id": "vt_quang_son",
+    "name": "Quang Sơn",
+    "gender": "M",
+    "region": "Trung",
+    "label": "Nam, miền Trung",
+    "model": "vieneu-v3-turbo"
+  },
+  {
+    "id": "vt_ngoc_tran",
+    "name": "Ngọc Trân",
+    "gender": "F",
+    "region": "Trung",
+    "label": "Nữ, miền Trung",
+    "model": "vieneu-v3-turbo"
+  },
+  {
+    "id": "vt_minh_duc",
+    "name": "Minh Đức",
+    "gender": "M",
+    "region": "Bac",
+    "label": "Nam, miền Bắc",
+    "model": "vieneu-v3-turbo"
+  },
+  {
+    "id": "vt_pham_tuyen",
+    "name": "Phạm Tuyên",
+    "gender": "M",
+    "region": "Bac",
+    "label": "Nam, miền Bắc",
+    "model": "vieneu-v3-turbo"
+  },
+  {
+    "id": "vt_thai_son",
+    "name": "Thái Sơn",
+    "gender": "M",
+    "region": "Nam",
+    "label": "Nam, miền Nam",
+    "model": "vieneu-v3-turbo"
+  },
+  {
+    "id": "vt_xuan_vinh",
+    "name": "Xuân Vĩnh",
+    "gender": "M",
+    "region": "Bac",
+    "label": "Nam, miền Bắc",
+    "model": "vieneu-v3-turbo"
+  },
+  {
+    "id": "vt_thanh_binh",
+    "name": "Thanh Bình",
+    "gender": "M",
+    "region": "Bac",
+    "label": "Nam, miền Bắc",
+    "model": "vieneu-v3-turbo"
+  },
+  {
+    "id": "vt_ngoc_linh",
+    "name": "Ngọc Linh",
+    "gender": "F",
+    "region": "Bac",
+    "label": "Nữ, miền Bắc",
+    "model": "vieneu-v3-turbo"
+  },
+  {
+    "id": "vt_doan_trang",
+    "name": "Đoan Trang",
+    "gender": "F",
+    "region": "Bac",
+    "label": "Nữ, miền Bắc",
+    "model": "vieneu-v3-turbo"
+  },
+  {
+    "id": "vt_thuc_doan",
+    "name": "Thục Đoan",
+    "gender": "F",
+    "region": "Nam",
+    "label": "Nữ, miền Nam",
+    "model": "vieneu-v3-turbo"
+  },
+  {
+    "id": "vt_minh_triet",
+    "name": "Minh Triết",
+    "gender": "M",
+    "region": "Nam",
+    "label": "Nam, miền Nam",
+    "model": "vieneu-v3-turbo"
+  },
+  {
+    "id": "vt_my_duyen",
+    "name": "Mỹ Duyên",
+    "gender": "F",
+    "region": "Nam",
+    "label": "Nữ, miền Nam",
+    "model": "vieneu-v3-turbo"
+  },
+  {
+    "id": "vt_quynh_anh",
+    "name": "Quỳnh Anh",
+    "gender": "F",
+    "region": "Bac",
+    "label": "Nữ, miền Bắc",
+    "model": "vieneu-v3-turbo"
+  },
+  {
+    "id": "vt_duc_tri",
+    "name": "Đức Trí",
+    "gender": "M",
+    "region": "Nam",
+    "label": "Nam, miền Nam",
+    "model": "vieneu-v3-turbo"
+  },
+  {
+    "id": "vt_kim_thanh",
+    "name": "Kim Thanh",
+    "gender": "F",
+    "region": "Nam",
+    "label": "Nữ, miền Nam",
+    "model": "vieneu-v3-turbo"
+  },
+  {
+    "id": "vt_adam",
+    "name": "Adam",
+    "gender": "M",
+    "region": "Nam",
+    "label": "Nam, miền Nam",
+    "model": "vieneu-v3-turbo"
+  },
+  {
+    "id": "vt_quoc_tuan",
+    "name": "Quốc Tuấn",
+    "gender": "M",
+    "region": "Bac",
+    "label": "Nam, miền Bắc",
+    "model": "vieneu-v3-turbo"
+  }
+]

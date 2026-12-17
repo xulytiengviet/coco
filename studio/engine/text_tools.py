@@ -1,4 +1,4 @@
-"""Breeze Studio | Sentence splitting subset adapted from Bambu text_tools.py."""
+"""Coco Studio | Sentence splitting subset adapted from Bambu text_tools.py."""
 import re
 
 _SENT_END = re.compile(r"(?<=[.!?…])\s+|(?<=[。！？；])\s*|\n+")

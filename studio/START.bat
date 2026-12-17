@@ -1,7 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-title Breeze Studio - Vietnamese TTS
+title Coco Studio - Vietnamese TTS
 if not exist "runtime\python.exe" (
   echo Missing runtime. Extract the full Windows ZIP first.
   pause

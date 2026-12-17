@@ -1,4 +1,4 @@
-"""Breeze Studio, desktop UI and loopback-only WAV/PCM service."""
+"""Coco Studio, desktop UI and loopback-only WAV/PCM service."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import tempfile
 import threading
 import time
@@ -15,9 +16,9 @@ from urllib.parse import urlsplit
 import uuid
 import webbrowser
 
-from speech import ROOT, VOICES, SAMPLE, MODEL, IDS, THREADS, SR, options, Engine, Cancelled, ort, np, wave
+from speech import MODELS, ROOT, VOICES, SAMPLE, MODEL, IDS, THREADS, SR, options, Engine, Cancelled, ort, np, wave
 
-DATA = Path(os.getenv('BREEZE_DATA', ROOT/'library')).resolve()
+DATA = Path(os.getenv('COCO_DATA', os.getenv('BREEZE_DATA', ROOT/'library'))).resolve()
 JOBS = {}
 LOCK = threading.Lock()
 POOL = ThreadPoolExecutor(max_workers=1)
@@ -28,6 +29,7 @@ ENGINE = None
 
 def summary(uid):
     item = json.loads((DATA/(uid+'.json')).read_text('utf8'))
+    item['has_srt']=bool(item.pop('cues',None))
     return {**item,'input':item['input'][:120]}
 
 def history():
@@ -66,7 +68,9 @@ def render_job(uid,cfg):
     try:
         report(0,0)
         start = time.monotonic()
-        seconds = ENGINE.render(cfg,tmp,report)
+        cues=[]
+        seconds = ENGINE.render(cfg,tmp,report,cues)
+        cfg=dict(cfg,cues=cues,has_srt=True)
         item = dict(cfg,id=uid,seconds=round(seconds,3),created=datetime.now().astimezone().isoformat(),
                     elapsed=round(time.monotonic()-start,2),size=tmp.stat().st_size)
         meta.write_text(json.dumps(item,ensure_ascii=False),encoding='utf8')
@@ -142,9 +146,25 @@ class Handler(BaseHTTPRequestHandler):
         if host not in (f'127.0.0.1:{port}',f'localhost:{port}') or self.headers.get('Origin') not in (None,'http://'+host):
             return self.reply({'error':'Chỉ dùng từ máy cục bộ.'},403)
         p = urlsplit(self.path).path
+        if self.command=='GET' and (m:=re.fullmatch('/api/srt/('+UID+')',p)):
+            meta=json.loads((DATA/(m[1]+'.json')).read_text('utf8'))
+            if not meta.get('cues'):
+                raise FileNotFoundError
+            def timestamp(ms):
+                return f'{ms//3600000:02}:{ms//60000%60:02}:{ms//1000%60:02},{ms%1000:03}'
+            lines=[]
+            for n,cue in enumerate(meta['cues'],1):
+                lines.extend([str(n),timestamp(cue['start'])+' --> '+timestamp(cue['end']),cue['text'],''])
+            data='\r\n'.join(lines).encode('utf-8-sig')
+            self.headers_for(200,'application/x-subrip; charset=utf-8',len(data))
+            self.send_header('Content-Disposition','attachment; filename="Coco-'+m[1]+'.srt"')
+            self.end_headers()
+            return self.wfile.write(data)
         if self.command=='GET':
             if p=='/api/config':
-                return self.reply(dict(voices=VOICES,model=MODEL,sample=SAMPLE,threads=THREADS,
+                return self.reply(dict(voices=VOICES,model=MODEL,models=MODELS,sample=SAMPLE,threads=THREADS,
+                                       free=shutil.disk_usage(DATA).free,
+                                       turbo_size=sum(t.stat().st_size for t in (ROOT/'turbo').glob('*') if t.is_file()),
                                        ort=ort.__version__,size=sum(t.stat().st_size for t in (ROOT/'onnx').glob('*.onnx'))))
             if p=='/v1/voices':
                 return self.reply({'voices':VOICES})
@@ -191,6 +211,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply({'error':'Kích thước yêu cầu không hợp lệ.'},413)
             body = json.loads(self.rfile.read(length))
             cfg = options(body)
+            if shutil.disk_usage(DATA).free < 32*1024*1024+len(cfg['input'])*12000:
+                return self.reply({'error':'Ổ đĩa sắp đầy. Hãy dọn chỗ trống hoặc rút ngắn bài.'},507)
             fmt = body.get('response_format','wav')
             if fmt not in ('wav','pcm'):
                 raise ValueError('Hỗ trợ wav hoặc pcm.')
@@ -235,7 +257,7 @@ if __name__=='__main__':
     parser.add_argument('--no-browser',action='store_true')
     args = parser.parse_args()
     DATA.mkdir(parents=True,exist_ok=True)
-    print('Breeze Studio | CPU | Loading ONNX...',flush=True)
+    print('Coco Studio | CPU | Loading ONNX...',flush=True)
     with Server(('127.0.0.1',args.port),Handler) as server:
         ENGINE = Engine()
         url = f'http://127.0.0.1:{server.server_port}/'
