@@ -1,143 +1,37 @@
-<p align="center"><img src="assets/bambu-icon.png" width="112" alt="Bambu logo"></p>
+# Breeze Studio · TTS tiếng Việt offline
 
-<h1 align="center">Bambu Breeze</h1>
+[**Nghe thử 10 giọng**](https://xulytiengviet.github.io/coco/#giong-doc) · [**Tải Windows x64**](https://github.com/xulytiengviet/coco/releases/download/breeze-studio-v1.0.0/Breeze-Studio-Windows-x64.zip) · [Mã nguồn kèm mô hình](https://github.com/xulytiengviet/coco/releases/download/breeze-studio-v1.0.0/Breeze-Studio-Source.zip) · [Hướng dẫn và API](studio/README.md) · [SHA-256](https://github.com/xulytiengviet/coco/releases/download/breeze-studio-v1.0.0/SHA256SUMS.txt)
 
-**Bambu Breeze** is an open-weight Vietnamese text-to-speech model with 82 million parameters, fine-tuned from [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M). It reads Vietnamese with full tones, handles numbers, dates, units and formulas, and can read English words and sentences inside Vietnamese text. It runs faster than real time on a CPU.
+Breeze Studio là ứng dụng chạy trên PC, phát triển từ Bambu Breeze v1. Ứng dụng dùng CPU, không cần PyTorch, GPU hay kết nối mạng sau khi tải gói Windows.
 
-- 🚀 **Demo:** [Bambu demo](https://huggingface.co/spaces/Achilles822/bambu-demo)
-- 📓 **Colab:** [Open the notebook](https://colab.research.google.com/github/Biubiu82/bambu-breeze/blob/main/bambu_breeze.ipynb)
-- 🤗 **Model and weights:** [Achilles822/bambu-breeze](https://huggingface.co/Achilles822/bambu-breeze)
-- 🎧 **Listen:** [voices](https://huggingface.co/Achilles822/bambu-breeze/blob/main/VOICES.md), [other languages](https://huggingface.co/Achilles822/bambu-breeze/blob/main/SAMPLES.md)
+![Phòng thu, trình phát WAV và tùy chỉnh giọng tiếng Việt](site/dashboard.png)
 
-### Download
+## Bắt đầu trên Windows 10/11 x64
 
-| Version | Runs on | File (click to download) | Size |
-| ------- | ------- | ------------------------ | ---- |
-| **bambu-breeze-v1** (full) | NVIDIA GPU | [`weights/bambu.pth`](https://huggingface.co/Achilles822/bambu-breeze/resolve/main/weights/bambu.pth?download=true) | 762.5 MB |
-| **bambu-breeze-v1-fp16** | NVIDIA GPU | [`weights/bambu-breeze-v1-fp16.safetensors`](https://huggingface.co/Achilles822/bambu-breeze/resolve/main/weights/bambu-breeze-v1-fp16.safetensors?download=true) | 163.6 MB |
-| **bambu-breeze-v1-onnx** | CPU, no PyTorch | [`onnx/bambu_bert.onnx`](https://huggingface.co/Achilles822/bambu-breeze/resolve/main/onnx/bambu_bert.onnx?download=true)<br>[`onnx/bambu_synth.onnx`](https://huggingface.co/Achilles822/bambu-breeze/resolve/main/onnx/bambu_synth.onnx?download=true) | 23.1 MB<br>302.1 MB |
+1. Tải **Breeze-Studio-Windows-x64.zip** từ [Releases](https://github.com/xulytiengviet/coco/releases/tag/breeze-studio-v1.0.0) và giải nén toàn bộ.
+2. Chạy `Breeze/START.bat`. Giữ cửa sổ máy chủ mở và vào http://127.0.0.1:8880/ nếu trình duyệt chưa tự mở.
+3. Chọn An Nhiên, Nhật Minh, Hoàng Long hoặc một trong 7 giọng còn lại. Nhập nội dung, chỉnh tốc độ và khoảng nghỉ rồi bấm **Tạo giọng nói**.
+4. Xuất WAV hoặc dùng lại bản thu từ lịch sử. Mở `CHECK.bat` để kiểm tra tài nguyên và đọc thử.
 
-### Usage
+Gói Windows chưa ký số. Đã kiểm tra tổng hợp trên Linux và chạy gói Windows qua Wine. Chưa thử trên Windows vật lý.
 
-Get the code and the weights, install the dependencies, then call `BambuServer` from `code/`. Output is 24 kHz mono.
+## Thành phần
 
-```sh
-git clone https://github.com/Biubiu82/bambu-breeze && cd bambu-breeze
-hf download Achilles822/bambu-breeze weights/bambu-breeze-v1-fp16.safetensors --local-dir .           # GPU
-hf download Achilles822/bambu-breeze onnx/bambu_bert.onnx onnx/bambu_synth.onnx --local-dir .   # CPU
+| Thành phần | Chức năng |
+|---|---|
+| [GitHub Pages](https://xulytiengviet.github.io/coco/) | Nghe mẫu, tải bộ cài di động, xem hướng dẫn và ví dụ tích hợp |
+| [studio/](studio/) | Dashboard tiếng Việt, nhập TXT/MD, tối đa 20.000 ký tự mỗi lượt, lịch sử trên máy |
+| [studio/speech.py](studio/speech.py) | Hai đồ thị `onnx/bambu_bert.onnx` và `onnx/bambu_synth.onnx`, 10 vector giọng, ONNX Runtime CPU |
+| [studio/app.py](studio/app.py) | `GET /v1/voices` và `POST /v1/audio/speech` trên 127.0.0.1, WAV hoặc PCM 24 kHz mono |
+| [studio/tools/quantize.py](studio/tools/quantize.py) | Lượng tử hóa INT8 hỗn hợp từ bản FP32 gốc. Hai đồ thị giảm từ 325,2 MB còn 83,6 MB. Một số phép tính dùng FP32 |
+
+**Nếu dùng Git clone**, các tệp trọng số và Python Windows nằm trong gói phát hành. Tải **Breeze-Studio-Source.zip**, chép thư mục `Breeze/onnx` vào `studio/onnx`, rồi làm theo [hướng dẫn chạy mã nguồn](studio/README.md#bản-mã-nguồn). Gói Source code tự sinh của GitHub không có mô hình.
+
+Để tự dựng cả hai ZIP từ thư mục gốc của kho, dùng môi trường ảo Python 3.12 mới trên Linux có Internet. Công cụ tải đúng hai tệp ONNX gốc nếu thiếu, kiểm tra hàm băm và chạy thử 10 giọng. Các gói đầu ra nằm trong `studio/dist/`.
+
+```bash
+python -m pip install -r studio/requirements.txt onnx==1.20.0
+python -B studio/tools/package.py
 ```
 
-```py
-# pip install torch munch pyyaml "transformers<5" einops einops-exts safetensors librosa soundfile scipy matplotlib pandas sea-g2p jieba
-import sys; sys.path.insert(0, "code")
-from bambu_server import BambuServer
-import soundfile as sf
-
-tts = BambuServer("weights/bambu-breeze-v1-fp16.safetensors", "config.yml", "voices")
-wavs = tts.speak(
-    ["Xin chào, hôm nay trời đẹp quá.", "Giá vàng tăng 1,5% trong phiên sáng nay."],
-    ["vi_nu2_bac", "vi_nam1_bac"],
-)
-for i, w in enumerate(wavs):
-    sf.write(f"out_{i}.wav", w, 24000)
-```
-
-Text first goes through a Vietnamese normalizer (numbers, dates, units, currencies, abbreviations, chemistry and math formulas), then through [sea-g2p](https://pypi.org/project/sea-g2p/) to IPA with tone tokens. `speak` takes a list of sentences and reads them in one GPU pass. Each voice uses its own fixed style vector. For longer text, `split_sentences` in `code/text_tools.py` returns the pieces to pass to it, and keeps very short sentences together with the next one.
-
-Other languages: `lang="en"`, `"zh"`, `"ja"`, and through espeak-ng (`pip install phonemizer`, `apt install espeak-ng`) `"es"`, `"fr"`, `"it"`, `"pt"`, `"hi"`.
-
-On a CPU, without PyTorch:
-
-```py
-# pip install onnxruntime numpy soundfile sea-g2p jieba num2words
-import sys; sys.path[:0] = ["code", "code/src"]
-import numpy as np, soundfile as sf
-from bambu_onnx import Bambu
-from may_kokoro.tokens import encode_ids
-
-tts = Bambu("onnx", threads=4)
-wav = tts(encode_ids("Xin chào, hôm nay trời đẹp quá.", "vi"), np.load("voices/vi_nu2_bac.npy"))
-sf.write("out.wav", wav, 24000)
-```
-
-### OpenAI-compatible server
-
-Apps that already use OpenAI's voices only need a new `base_url`. Sound is sent sentence by sentence, and callers share the GPU.
-
-```sh
-pip install fastapi uvicorn            # and ffmpeg for mp3, opus, aac, flac
-python code/openai_server.py           # add --fast to serve more callers (about 3 minutes to start)
-```
-
-```py
-from openai import OpenAI
-client = OpenAI(base_url="http://127.0.0.1:8880/v1", api_key="not-needed")
-with client.audio.speech.with_streaming_response.create(
-        model="bambu", voice="vi_nu2_bac", input="Xin chào, mình là Bambu.", response_format="mp3") as r:
-    r.stream_to_file("out.mp3")
-```
-
-| One RTX 3060, over HTTP | Callers at once | First sound, median | First sound, 95% of requests |
-| ----------------------- | --------------- | ------------------- | ---------------------------- |
-| default | 24 | 0.28 s | 0.43 s |
-| `--fast` | 80 | 0.23 s | 0.46 s |
-
-- Formats: `mp3`, `opus`, `aac`, `flac`, `wav`, `pcm`, and `ulaw` / `alaw` (G.711, 8 kHz) for telephone lines.
-- `POST /v1/audio/timestamps` also returns the predicted time of every word.
-- Set `BAMBU_API_KEY` to require a key.
-- `code/llm_voice.py` is an example that speaks the answer of Claude or ChatGPT while it is being written.
-
-### Evaluation
-
-[FLEURS](https://huggingface.co/datasets/google/fleurs) Vietnamese test set: 347 sentences, 10,896 words. Bambu reads every sentence twice (2 seeds, voices rotating over all 10). The real FLEURS recordings of the same sentences are scored the same way. Text is normalized before scoring (numbers to words, punctuation removed). Two ASR models transcribe the audio; the consensus row counts a word as wrong only when both models mark it wrong.
-
-| WER (lower is better) | Human recordings | Bambu | Difference (95% CI) |
-| --------------------- | ---------------- | ----- | ------------------- |
-| Zipformer-30M-RNNT | 6.54% | 4.30% | −2.24 (−2.71 to −1.79) |
-| Qwen3-ASR-1.7B | 5.27% | 2.82% | −2.45 (−2.99 to −1.92) |
-| **Consensus (both ASRs)** | **2.73%** | **1.47%** | **−1.27 (−1.57 to −0.97)** |
-
-FLEURS recordings are read by volunteers and carry room noise, while Bambu's audio is clean, so a lower WER means ASR models understand Bambu at least as well as real speech; it does not mean Bambu reads better than people. Most remaining Bambu errors are foreign names and codes such as "802.11n".
-
-### Versions
-
-| | bambu-breeze-v1 | -fp16 | -onnx |
-| - | ----- | ---------- | ---------- |
-| Runs on | NVIDIA GPU | NVIDIA GPU | CPU |
-| Weights stored as | 32-bit | 16-bit | 32-bit |
-| Parameters used to speak | 81.76M | 81.76M | 81.76M |
-| Download | 762.5 MB | 163.6 MB | 325.2 MB |
-| Time for a 20-word sentence | 105.8 ms | 103.0 ms | 2677 ms |
-| Speed vs real time | 51.8× | 54.6× | 2.3× |
-| Peak memory | 752 MB VRAM | 750 MB VRAM | 737 MB RAM |
-| Load time | 6.5 s | 5.8 s | 1.04 s |
-| WER on FLEURS (both ASRs) | 1.45% | 1.49% | 1.46% |
-
-Measured on one RTX 3060 and, for -onnx, 4 threads of an AMD EPYC 7662, one sentence at a time, median of 30 (GPU) or 10 (CPU) runs. WER here is one reading of the 347 sentences per version, same voices.
-
-| -onnx, CPU threads | 1 | 2 | 4 | 8 |
-| ----------------------- | - | - | - | - |
-| Time for a 20-word sentence | 5152 ms | 2973 ms | 2677 ms | 3664 ms |
-| Speed vs real time | 1.2× | 2.1× | 2.3× | 1.7× |
-
-**Many listeners at once:** one RTX 3060 keeps up with **128 real-time streams**, using 4.62 GB VRAM (PyTorch 2.8; 144 streams and 4.44 GB on another RTX 3060 with PyTorch 2.5). `speak` puts up to 48 sentences in one GPU pass, and every sentence comes out as if it were read alone: in a mix of 48 short and long sentences, 47 have exactly the same length as when read one by one, and the number of pauses is the same.
-
-For this speed, call `tts.warm_up()` once before serving. It compiles the model with `torch.compile`, takes 2 to 3 minutes and needs a C compiler (`apt install build-essential`). Without it, one RTX 3060 keeps up with 64 streams.
-
-### Limitations
-
-- A sentence of one to three words on its own, such as "Chiều rồi.", can sound distorted. Read together with the next sentence it is fine.
-- Long nested formulas are read too fast, with no pauses at brackets.
-- Rare reduplicatives and some Central Highlands place names may be mispronounced.
-- English and the other languages are intelligible but carry a Vietnamese accent.
-
-### Acknowledgements
-
-- 🛠️ [@hexgrad](https://huggingface.co/hexgrad) for Kokoro-82M, the base model.
-- 🏗️ [@yl4579](https://github.com/yl4579) for StyleTTS 2 (MIT, `code/may_kokoro/st2`).
-- 🔤 sea-g2p for Vietnamese grapheme-to-phoneme.
-- 👂 QUAN-Transcribe for ASR evaluation.
-
-Licensed under Apache-2.0, the same as Kokoro-82M.
-
-<p align="center"><img src="assets/mascot-beret.png" width="280" alt="Bambu mascot, a yellow bird in a red beret"></p>
+[Giấy phép Apache 2.0](LICENSE) · [Nguồn và thay đổi](studio/NOTICE.txt) · [Tài liệu Bambu Breeze gốc](BAMBU.md)
